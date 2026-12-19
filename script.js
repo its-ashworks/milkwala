@@ -976,6 +976,42 @@ function profile() {
 
     };
 
+        // COUNT PAST DAYS WITHOUT MILK DELIVERY
+
+    const markedDates = new Set([
+        ...groups.regular,
+        ...groups.skipped,
+        ...groups.adjusted
+    ].map(record => record.date));
+
+    for (
+        let date = cycle.start;
+        date <= cycle.end && date < today;
+        date = addDays(date, 1)
+    ) {
+
+        if (
+            date >= profile.anchor &&
+            !markedDates.has(date)
+        ) {
+
+            groups.skipped.push({
+
+                id: customer.id,
+                shift: selected,
+                date: date,
+                ml: 0,
+                expected: profile.ml,
+                rate: profile.rate,
+                status: "skipped",
+                cycleStart: cycle.start
+
+            });
+
+        }
+
+    }
+    
     for (const record of records) {
 
         if (record.status === "skipped") {
