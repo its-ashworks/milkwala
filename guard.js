@@ -51,7 +51,7 @@ async function protectPage() {
 
         // Load the diary
 
-        await import("./script.js");
+        await import("./script.js?v=2");
 
     } catch (error) {
 
