@@ -1,4 +1,10 @@
 
+import {
+    startCloud,
+    saveCloud,
+    cloudStatus
+} from "./cloud.js";
+
 "use strict";
 
 const $ = id => document.getElementById(id);
@@ -10,9 +16,6 @@ const sheet = $("sheet");
 // LOCAL DATABASE
 // ========================================
 
-const STORAGE =
-    "doodh-diary-v1-" + window.diaryUserId;
-
 let data = {
     customers: [],
     records: {},
@@ -22,20 +25,10 @@ let data = {
     }
 };
 
-try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE));
-
-    if (saved?.customers && saved.records && saved.settings) {
-        data = saved;
-    }
-} catch {}
-
 function save() {
-    try {
-        localStorage.setItem(STORAGE, JSON.stringify(data));
-    } catch {
-        alert("रिकॉर्ड सहेज नहीं पाए।");
-    }
+
+    saveCloud(data);
+
 }
 
 function escape(value) {
@@ -1481,20 +1474,22 @@ function settings() {
 
 
     // BACKUP STATUS
+$("backup").onclick = () => {
 
-    $("backup").onclick = () => openSheet(
-
+    openSheet(
         "बैकअप की स्थिति",
+        `
+        <p class="note" id="cloudStatus"></p>
 
-        `<p class="note">
-
-            रिकॉर्ड इस ब्राउज़र में सुरक्षित हैं।
-
-            ऑनलाइन बैकअप अभी जुड़ा नहीं है।
-
-        </p>`
-
+        <p class="note">
+            ऑनलाइन सिंक की स्थिति ऊपर दिखाई गई है।
+        </p>
+        `
     );
+
+    $("cloudStatus").textContent = cloudStatus();
+
+};
 
 
     // OLD RECORDS
@@ -1798,4 +1793,11 @@ function render() {
 
 }
 
-render();
+startCloud(newData => {
+
+    data = newData;
+
+    render();
+
+});
+
