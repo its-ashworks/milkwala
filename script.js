@@ -965,34 +965,45 @@ function profile() {
             record.date <= today
 
     );
-
     const groups = {
-
         regular: [],
-
         skipped: [],
-
         adjusted: []
-
     };
 
-        // COUNT PAST DAYS WITHOUT MILK DELIVERY
+    const recordsByDate = new Map();
 
-    const markedDates = new Set([
-        ...groups.regular,
-        ...groups.skipped,
-        ...groups.adjusted
-    ].map(record => record.date));
+    for (const record of records) {
+
+        recordsByDate.set(record.date, record);
+
+    }
 
     for (
         let date = cycle.start;
-        date <= cycle.end && date < today;
+        date <= cycle.end && date <= today;
         date = addDays(date, 1)
     ) {
 
-        if (
-            date >= profile.anchor &&
-            !markedDates.has(date)
+        if (date < profile.anchor) continue;
+
+        const record = recordsByDate.get(date);
+
+        if (record?.status === "delivered") {
+
+            if (record.ml === record.expected) {
+
+                groups.regular.push(record);
+
+            } else {
+
+                groups.adjusted.push(record);
+
+            }
+
+        } else if (
+            record?.status === "skipped" ||
+            date < today
         ) {
 
             groups.skipped.push({
@@ -1007,26 +1018,6 @@ function profile() {
                 cycleStart: cycle.start
 
             });
-
-        }
-
-    }
-    
-    for (const record of records) {
-
-        if (record.status === "skipped") {
-
-            groups.skipped.push(record);
-
-        } else if (record.status === "delivered") {
-
-            const group = record.ml === record.expected
-
-                ? "regular"
-
-                : "adjusted";
-
-            groups[group].push(record);
 
         }
 
