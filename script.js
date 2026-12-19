@@ -10,7 +10,8 @@ const sheet = $("sheet");
 // LOCAL DATABASE
 // ========================================
 
-const STORAGE = "doodh-diary-v1";
+const STORAGE =
+    "doodh-diary-v1-" + window.diaryUserId;
 
 let data = {
     customers: [],

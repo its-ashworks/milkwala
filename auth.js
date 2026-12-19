@@ -489,6 +489,12 @@ function showVerification(user) {
 
 function showAccount(user) {
 
+        const params = new URLSearchParams(window.location.search);
+
+    if (params.get("from") !== "settings") {
+        window.location.replace("index.html");
+        return;
+    }
     page.innerHTML = header() + `
 
         <section class="profile">
